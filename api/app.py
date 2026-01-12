@@ -3,6 +3,7 @@ from flask_cors import CORS
 import psycopg2
 
 app = Flask(__name__)
+CORS(app)  # 👈 allow requests from React
 
 # PostgreSQL connection
 def get_db_connection():
@@ -16,25 +17,33 @@ def get_db_connection():
 @app.route('/add_user', methods=['POST'])
 def add_user():
     data = request.get_json()
-    username = data['name']
+
+    name = data.get('name')
+    email = data.get('email')
+    password = data.get('password')
 
     conn = get_db_connection()
-
     cur = conn.cursor()
+
     cur.execute(
-        "INSERT INTO on_persons (name) VALUES (%s) RETURNING sno",
-        (username,)
+        """
+        INSERT INTO on_persons (name, email, password)
+        VALUES (%s, %s, %s)
+        RETURNING sno
+        """,
+        (name, email, password)
     )
+
     new_id = cur.fetchone()[0]
-
     conn.commit()
+
     cur.close()
+    conn.close()
 
-    return jsonify({"id": new_id, "message": "User added successfully"})
-
-
-
-
+    return jsonify({
+        "id": new_id,
+        "message": "User added successfully"
+    })
 
 if __name__ == "__main__":
     app.run(debug=True)

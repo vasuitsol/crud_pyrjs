@@ -27,7 +27,10 @@ const Header = () => {
       <h2>My Website</h2>
       <nav>
         <a href="/">Home</a>
-        <a href="/about">About</a>
+         <a href="/about">About</a>
+        <a href="/register">Register</a>
+        <a href="/login">Login</a>
+       
       </nav>
     </HeaderWrapper>
   );
